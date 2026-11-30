@@ -1,0 +1,800 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Hack Computer Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky pill nav over one long scroll; dark olive ground, cream instrument cards, gold used only for emphasis. */
+:root{
+  --bg:#2f3d22; --bg-2:#3a4a2b; --bg-3:#26331b; --line:rgba(244,238,218,.14);
+  --cream:#fbf8ee; --cream-2:#f1ecda; --cream-3:#e8e2c9; --ink:#2b351d; --ink-2:#5a634a; --ink-3:#8a917a;
+  --gold:#c9a45c; --gold-2:#a98544; --text:#f1ecd8; --text-2:#b9bfa6; --code-bg:#1f2916; --code-fg:#dfe6c8;
+  --ok:#3f7a3a; --warn:#a9741a; --bad:#a63d2f; --screen-on:#1d2314; --screen-off:#f3eed9;
+  --display:'Cormorant Garamond',Georgia,serif; --body:'Plus Jakarta Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;background-position:-1px -1px;background-attachment:local}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg-2)}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto}
+.mono{font-family:var(--mono)}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(16px,env(safe-area-inset-right,0px)));padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:rgba(58,74,43,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .in{max-width:1140px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--cream);color:var(--ink);display:grid;place-items:center;flex:none}
+.brand b{display:block;font:600 16px/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.brand small{display:block;font:500 10px/1.3 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}
+nav.pills{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:99px;background:rgba(0,0,0,.12);margin:0 auto;overflow-x:auto;max-width:100%}
+nav.pills a{padding:7px 14px;border-radius:99px;text-decoration:none;font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);white-space:nowrap}
+nav.pills a.on{background:var(--cream);color:var(--ink)}
+.kbadge{padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.14);text-align:center;font:500 10px/1.3 var(--mono);color:var(--text-2);letter-spacing:.04em}
+.kbadge b{display:block;color:var(--gold);font-size:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;border:1px solid transparent;background:var(--cream);color:var(--ink);font:600 12px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn.dark{background:var(--bg);color:var(--text);width:100%;justify-content:center;padding:14px}
+.btn.sm{padding:8px 12px;font-size:11px}
+.btn.tone{background:var(--cream-2);color:var(--ink);border-color:var(--cream-3)}
+.btn[disabled]{opacity:.45;cursor:default}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-block:72px 56px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font:500 11px/1 var(--mono);color:var(--gold);letter-spacing:.04em;margin-bottom:28px}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.hero h1{font-size:clamp(46px,7vw,84px);line-height:.98;text-transform:uppercase;letter-spacing:.005em}
+.hero h1 em{display:block;color:var(--gold);font-weight:500;font-style:italic}
+.hero p.lead{margin-top:24px;font-size:18px;color:var(--text-2);max-width:34em}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:32px}
+.hero .actions a.link{font:500 13px/1 var(--body);color:var(--text-2);margin-left:6px}
+
+/* cards */
+.card{background:var(--cream);color:var(--ink);border-radius:26px;padding:28px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.card h3{font-size:21px;line-height:1.15}
+.card .sub{color:var(--ink-2);font-size:13px}
+.rubric .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--cream-3);margin-bottom:16px}
+.rubric .head .eyebrow{color:var(--ink-2);display:block;margin-bottom:6px}
+.pill{display:inline-block;padding:6px 12px;border-radius:99px;background:var(--cream-3);font:500 11px/1 var(--mono);color:var(--ink);white-space:nowrap}
+.pill.out{background:var(--cream);border:1px solid var(--cream-3)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--cream-2);border:1px solid var(--cream-3);margin-bottom:10px}
+.row b{font:600 15px/1.2 var(--display);display:block}
+.row span.s{font-size:12px;color:var(--ink-2)}
+
+/* sections */
+section{padding-block:56px;scroll-margin-top:84px}
+.sec-head{margin-bottom:28px;max-width:44em}
+.sec-head .eyebrow{display:block;margin-bottom:10px}
+.sec-head h2{font-size:clamp(32px,4.4vw,48px);line-height:1.05}
+.sec-head p{color:var(--text-2);margin-top:12px}
+
+/* K engine */
+.kcard-top{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--cream-3)}
+.ico{width:34px;height:34px;border-radius:10px;background:var(--cream-2);border:1px solid var(--cream-3);display:grid;place-items:center;flex:none}
+.kcard-top .t{flex:1;min-width:220px}
+.kcard-top .t h3{display:inline}
+.kcard-top .t .pill{margin-left:8px;font-family:var(--body);font-weight:500;background:var(--cream-2);border:1px solid var(--cream-3)}
+.rollin{display:flex;gap:8px}
+.rollin input{font:500 13px var(--mono);padding:9px 14px;border-radius:12px;border:1px solid var(--cream-3);background:var(--cream-2);color:var(--ink);width:170px}
+.rollin button{width:38px;height:38px;border-radius:50%;border:1px solid var(--cream-3);background:var(--cream);display:grid;place-items:center;color:var(--ink)}
+.kbox{margin-top:20px;padding:20px 22px;border-radius:18px;background:var(--cream-2);border:1px solid var(--cream-3);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.kbox .lab{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase}
+.kbox .big{font:600 40px/1 var(--display);margin-top:8px}
+.kbox .big small{font:400 12px var(--body);color:var(--ink-2);margin-left:8px}
+.mods{display:flex;gap:10px}
+.mod{padding:10px 18px;border-radius:12px;background:var(--cream);border:1px solid var(--cream-3);text-align:center;min-width:76px}
+.mod span{display:block;font:500 9px/1 var(--mono);letter-spacing:.08em;color:var(--ink-2);margin-bottom:6px}
+.mod b{font:600 18px/1 var(--body)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.stat{padding:14px 16px;border-radius:14px;border:1px solid var(--cream-3);background:var(--cream);min-width:0}
+.stat span{display:block;font:500 10px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-bottom:8px}
+.stat b{font:500 14px/1.3 var(--mono);overflow-wrap:anywhere}
+.req{margin-top:16px;padding:16px 18px;border-radius:14px;background:var(--cream-2);border:1px solid var(--cream-3);display:flex;gap:12px}
+.req b{font:600 13px var(--display);display:block;margin-bottom:2px}
+.req p{font-size:12.5px;color:var(--ink-2)}
+
+/* pillars */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pillar{display:flex;flex-direction:column;gap:12px;padding:24px}
+.pillar .top{display:flex;justify-content:space-between;align-items:flex-start}
+.pillar p{font-size:13px;color:var(--ink-2);flex:1}
+.pillar a{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:8px;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:rgba(0,0,0,.14)}
+.pipe div{padding:20px 18px;border-right:1px solid var(--line);min-width:0}
+.pipe div:last-child{border-right:0}
+.pipe b{display:block;font:600 17px/1.2 var(--display);margin:8px 0 6px}
+.pipe p{font-size:12.5px;color:var(--text-2)}
+.pipe code{font:500 11px var(--mono);color:var(--gold);overflow-wrap:anywhere}
+
+/* Part A */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:5px;border:1px solid var(--cream-3);border-radius:14px;background:var(--cream-2);width:fit-content;max-width:100%}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:10px;font:500 12px var(--mono);color:var(--ink-2)}
+.tabs button.on{background:var(--cream);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.code{margin:0;background:var(--code-bg);color:var(--code-fg);border-radius:16px;padding:18px 20px;font:400 12px/1.65 var(--mono);overflow:auto;max-height:480px;tab-size:4;white-space:pre}
+.code .c{color:#8b9a72}
+.pin{padding:10px 12px;border-radius:12px;background:var(--cream-2);border:1px solid var(--cream-3);margin-bottom:8px;font-size:12px}
+.pin b{font:600 12px var(--mono);display:block}
+.pin span{color:var(--ink-2)}
+.notice{margin-top:12px;padding:16px;border-radius:16px;background:var(--cream-2);border:1px solid var(--cream-3)}
+.notice h4{font:600 14px var(--display);margin-bottom:6px}
+.notice p{font-size:12.5px;color:var(--ink-2)}
+.notice .tests{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+h4.mini{font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0 0 10px}
+.cardtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+
+/* Part B */
+.sel{font:500 12px var(--mono);padding:8px 12px;border-radius:10px;border:1px solid var(--cream-3);background:var(--cream-2);color:var(--ink)}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{padding:7px 12px;border-radius:10px;border:1px solid var(--cream-3);background:var(--cream-2);font:500 12px var(--mono);color:var(--ink-2)}
+.presets button.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.status{font:500 12px var(--mono);display:inline-flex;align-items:center;gap:8px}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.status.warn i{background:var(--warn)} .status.bad i{background:var(--bad)}
+.editor-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:16px}
+.pane{border:1px solid var(--cream-3);border-radius:20px;background:var(--cream);padding:18px;display:flex;flex-direction:column;min-width:0}
+.pane .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.pane .ph b{font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase}
+.pane .ph span{font:500 12px var(--mono);color:var(--ink-2)}
+textarea.src{width:100%;height:340px;resize:vertical;border-radius:14px;border:1px solid var(--cream-3);background:var(--cream-2);color:var(--ink);padding:14px 16px;font:400 12.5px/1.65 var(--mono);tab-size:4;white-space:pre;overflow:auto}
+.out-body{height:340px;overflow:auto;border-radius:14px;background:var(--code-bg);color:var(--code-fg);padding:14px 16px;font:400 12px/1.7 var(--mono)}
+.out-body .ln{display:flex;justify-content:space-between;gap:12px;white-space:pre}
+.out-body .ln span:last-child{color:#7f8c69}
+.out-body table{border-collapse:collapse;width:100%}
+.out-body th,.out-body td{text-align:left;padding:3px 10px 3px 0;font-weight:400}
+.out-body th{color:#8b9a72;border-bottom:1px solid rgba(255,255,255,.1)}
+.diag{margin-top:12px;display:grid;gap:6px}
+.diag div{padding:9px 12px;border-radius:10px;font:500 12px var(--mono)}
+.diag .w{background:#f4e6c3;color:#6f4b0c} .diag .e{background:#f2d1cb;color:#7d2418}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--cream-3);font:500 12px var(--mono);color:var(--ink-2)}
+.foot b{color:var(--ink)}
+
+/* Part C */
+.cpu-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.screenwrap{border-radius:18px;background:var(--bg-3);padding:16px 18px 12px}
+.screenwrap .ph{display:flex;justify-content:space-between;color:var(--text-2);font:500 11px var(--mono);margin-bottom:10px;gap:8px;flex-wrap:wrap}
+canvas#scr{display:block;width:100%;height:auto;aspect-ratio:2/1;image-rendering:pixelated;border-radius:8px;background:var(--screen-off)}
+.screenwrap .pf{display:flex;justify-content:space-between;color:#8b9a72;font:500 10px var(--mono);margin-top:10px;gap:8px;flex-wrap:wrap}
+.ctrls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.hold{background:var(--bg);color:var(--text);border:0;border-radius:12px;padding:12px 18px;font:700 12px var(--body);letter-spacing:.06em;text-transform:uppercase;touch-action:none;user-select:none}
+.hold.down{background:var(--gold);color:var(--bg-3)}
+.speed{display:flex;align-items:center;gap:10px;font:500 12px var(--mono);color:var(--ink-2);margin-left:auto}
+.speed input{accent-color:var(--bg);width:110px}
+.howto{margin-top:16px;padding:16px 18px;border-radius:14px;background:var(--cream-2);border:1px solid var(--cream-3);font-size:13px;color:var(--ink-2)}
+.howto b.h{font:600 14px var(--display);color:var(--ink);display:block;margin-bottom:4px}
+.howto code{font:500 12px var(--mono);color:var(--ink)}
+.regs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reg{padding:12px 14px;border-radius:12px;background:var(--cream-2);border:1px solid var(--cream-3);min-width:0}
+.reg span{display:block;font:500 10px var(--mono);letter-spacing:.06em;color:var(--ink-2);margin-bottom:4px}
+.reg b{font:500 14px var(--mono);overflow-wrap:anywhere}
+.reg.wide{grid-column:1/-1}
+.mem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--cream-2);border:1px solid var(--cream-3);font:400 11.5px var(--mono);margin-bottom:8px}
+.mem.edge{background:var(--cream-3)}
+.mem b{font-weight:600;white-space:nowrap}
+.mem small{font:500 10px var(--mono);margin-left:6px}
+.mem small.blk{color:var(--ok)} .mem small.wht{color:var(--ink-3)}
+.stack{display:grid;gap:22px}
+
+/* Submission */
+.files{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.file{padding:20px;display:flex;flex-direction:column;gap:10px;border-radius:20px}
+.file .tag{font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);display:flex;justify-content:space-between}
+.file b{font:600 18px/1.1 var(--display)}
+.file p{font-size:12.5px;color:var(--ink-2);flex:1}
+.check{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-top:8px}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--cream-2);border:1px solid var(--cream-3);font-size:13px;cursor:pointer}
+.check input{accent-color:var(--bg);margin-top:3px;width:16px;height:16px;flex:none}
+.bar{height:8px;border-radius:99px;background:var(--cream-3);overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;background:var(--bg);width:0;transition:width .2s}
+.viva{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 24px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
+.viva li{padding:8px 0;border-bottom:1px solid var(--cream-3)}
+footer{padding-block:40px 64px;color:var(--text-2);font-size:12.5px;border-top:1px solid var(--line);margin-top:24px}
+
+@media (max-width:980px){
+  .hero,.split,.cpu-grid,.editor-grid{grid-template-columns:minmax(0,1fr)}
+  .three,.files{grid-template-columns:minmax(0,1fr)}
+  .pipe{grid-template-columns:repeat(2,1fr)}
+  .pipe div{border-bottom:1px solid var(--line)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .check,.viva{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-block:48px 32px;gap:32px}
+}
+@media (max-width:720px){
+  header .in{gap:10px}
+  .brand small,.kbadge span{display:none}
+  nav.pills{order:3;width:100%;margin:0}
+  .headbtn{display:none}
+  .card{padding:20px;border-radius:22px}
+  .speed{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+/* ===== Restyle: blueprint-lab palette + left sidebar layout ===== */
+:root{
+  --bg:#e8edf4; --bg-2:#f7f9fc; --bg-3:#0d1736; --line:rgba(13,23,54,.16);
+  --cream:#ffffff; --cream-2:#f1f4f9; --cream-3:#cfd7e5; --ink:#0d1736; --ink-2:#434f73; --ink-3:#7b87a8;
+  --gold:#d9480f; --gold-2:#b53a0a; --brand:#2340d8; --text:#0d1736; --text-2:#434f73;
+  --code-bg:#0d1736; --code-fg:#dbe6ff; --ok:#1f7a4d; --warn:#a15c00; --bad:#b3261e;
+  --screen-on:#0d1736; --screen-off:#f4f7fb;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+body{background-image:radial-gradient(rgba(13,23,54,.17) 1px,transparent 1.3px);background-size:22px 22px;background-position:0 0}
+body::before{background:var(--bg-2)}
+h1,h2,h3{font-weight:700;letter-spacing:-.01em}
+.eyebrow,.brand b,.brand small,nav.pills a,.btn,.hero h1,.kbox .lab,.stat span,.pillar a,.pane .ph b,h4.mini,.file .tag,.hold{text-transform:none}
+.eyebrow{font-size:12px;letter-spacing:0;color:var(--gold)}
+.brand b{letter-spacing:0;font-size:19px;font-weight:700}
+.brand small{letter-spacing:0;font-size:11px}
+.btn,.hold,nav.pills a,.pillar a,.kbox .lab,.stat span,h4.mini,.pane .ph b{letter-spacing:0}
+
+/* shapes: squared, ruled, no soft shadows */
+.card,.row,.pin,.notice,.reg,.mem,.stat,.mod,.kbox,.req,.howto,.pane,.tabs,.tabs button,.presets button,.sel,.btn,
+.code,.out-body,textarea.src,.screenwrap,.file,.rollin input,.rollin button,.check label,.diag div,.ico,.logo,.pill,
+.kbadge,.chip,.hold,canvas#scr,.pipe{border-radius:3px}
+.card{background:#fff;border:1px solid var(--ink);box-shadow:none;padding:26px}
+.pill{border:1px solid var(--cream-3)}
+.chip{background:#fff;border-color:var(--ink);color:var(--ink)}
+.chip i{background:var(--gold)}
+
+/* buttons */
+.btn{background:var(--brand);color:#fff;border-color:var(--brand);font-size:13px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.tone{background:#fff;color:var(--ink);border-color:var(--ink)}
+.logo{background:var(--brand);color:#fff}
+.hold{background:var(--ink);color:#fff}
+.hold.down{background:var(--gold);color:#fff}
+.bar i{background:var(--brand)}
+.speed input,.check input{accent-color:var(--brand)}
+.tabs button.on{background:var(--ink);color:#fff;box-shadow:none}
+.presets button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* dark wells */
+.code .c{color:#7d90c0}
+.out-body .ln span:last-child{color:#7d90c0}
+.out-body th{color:#8fa0cc;border-bottom-color:rgba(255,255,255,.16)}
+.screenwrap .pf{color:#8fa0cc}
+.screenwrap .ph{color:#b9c6e6}
+.pipe{background:#fff;border:1px solid var(--ink)}
+.pipe div{border-right-color:var(--cream-3)}
+.pipe code{color:var(--gold)}
+
+/* section heads: ruled top edge */
+section{padding-block:44px;scroll-margin-top:24px}
+.sec-head{max-width:none;border-top:2px solid var(--ink);padding-top:18px}
+.sec-head h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08}
+.sec-head p{max-width:46em}
+
+/* hero: headline across the full width, rubric as a four-column spec strip */
+.hero{grid-template-columns:minmax(0,1fr);gap:36px;align-items:start;padding-block:48px 36px}
+.hero h1{font-size:clamp(46px,7vw,96px);line-height:1;max-width:11em}
+.hero h1 em{display:block;font-style:normal;font-weight:700;color:var(--brand)}
+.hero p.lead{max-width:38em;color:var(--ink-2)}
+.rubric{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rubric .head{grid-column:1/-1;margin-bottom:4px}
+.rubric .row{flex-direction:column;align-items:flex-start;justify-content:space-between;margin:0;gap:14px;min-height:112px}
+.rubric .btn.dark{grid-column:1/-1;width:auto;margin-top:4px}
+
+/* what-if K */
+.whatif{margin-bottom:22px}
+.whatif .stats{margin-top:4px}
+.kstep{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kstep input{width:92px;font:500 17px var(--mono);padding:8px 10px;text-align:center;border:1px solid var(--ink);border-radius:3px;background:#fff;color:var(--ink)}
+.kstep button:not(.btn){width:38px;height:38px;border:1px solid var(--ink);border-radius:3px;background:#fff;color:var(--ink);font:600 18px var(--mono);display:grid;place-items:center;padding:0}
+/* header: fixed left sidebar on desktop */
+@media (min-width:981px){
+  body{padding-left:calc(264px + 40px);padding-right:40px}
+  body::before{display:none}
+  header.top{position:fixed;top:0;left:0;bottom:0;width:264px;margin:0;padding:26px 20px;background:var(--bg-2);backdrop-filter:none;border-bottom:0;border-right:1px solid var(--ink);overflow-y:auto}
+  header .in{max-width:none;margin:0;padding:0;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:28px;min-height:100%}
+  nav.pills{flex-direction:column;gap:2px;padding:0;border:0;border-radius:0;background:transparent;margin:0;overflow:visible}
+  nav.pills a{border-radius:3px;padding:11px 12px;font-size:14px;border-left:3px solid transparent;color:var(--ink-2)}
+  nav.pills a.on{background:#fff;color:var(--ink);border-left-color:var(--gold);box-shadow:inset 0 0 0 1px var(--cream-3)}
+  .kbadge{margin-top:auto;text-align:left;padding:12px 14px;background:#fff;border-color:var(--ink);color:var(--ink-2)}
+  .kbadge b{font-size:15px;margin-top:4px}
+  .headbtn{width:100%;justify-content:center}
+}
+@media (max-width:980px){
+  header.top{background:rgba(247,249,252,.95);border-bottom:1px solid var(--ink)}
+  nav.pills{background:#fff}
+  nav.pills a.on{background:var(--ink);color:#fff}
+  .rubric{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .rubric{grid-template-columns:minmax(0,1fr)}
+  .rubric .row{min-height:0}
+  .card{padding:20px}
+}
+
+</style>
+
+<header class="top"><div class="in">
+  <a class="brand" href="#home"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></span>
+    <span><b>Hack Computer Lab</b><small>Nand to Tetris • ETCNTC301 • KRMU</small></span></a>
+  <nav class="pills" aria-label="Sections">
+    <a href="#home" data-s="home" class="on">Home</a><a href="#part-a" data-s="part-a">Part A</a><a href="#part-b" data-s="part-b">Part B</a><a href="#part-c" data-s="part-c">Part C</a><a href="#submission" data-s="submission">Submission</a>
+  </nav>
+  <div class="kbadge"><span>ROLL <span class="roll">2501730298</span></span><b>Parameter K = <span class="kv">98</span></b></div>
+  <a class="btn tone headbtn" href="#part-c"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>Box Emulator</a>
+</div></header>
+
+<main class="wrap">
+<!-- HOME -->
+<section id="home" style="padding-top:0">
+  <div class="hero">
+    <div>
+      <div class="chip"><i></i>ETCNTC301 • K.R. Mangalam University • Individual Capstone</div>
+      <h1>Make the computer <em>draw a box.</em></h1>
+      <p class="lead">Build the Hack computer. Create your own assembler. Execute machine code. Watch your computer draw.</p>
+      <div class="actions">
+        <a class="btn" href="#part-a">Explore Part A: HDL</a>
+        <a class="btn ghost" href="#part-c">Launch Box Emulator</a>
+        <a class="link" href="#submission">Deliverables checklist →</a>
+      </div>
+    </div>
+    <div class="card rubric">
+      <div class="head"><div><span class="eyebrow">Capstone specification</span><h3>Assignment Rubric</h3></div><span class="pill">10 Marks Total</span></div>
+      <div class="row"><div><b>Part A: HDL Computer</b><span class="s">CPU, Memory &amp; Computer chips</span></div><span class="pill out">2.5 Marks</span></div>
+      <div class="row"><div><b>Part B: Python Assembler</b><span class="s">Two-pass parser + K mod 3 check</span></div><span class="pill out">3.0 Marks</span></div>
+      <div class="row"><div><b>Part C: Box Program</b><span class="s">Box.asm &amp; interactive drawing</span></div><span class="pill out">2.5 Marks</span></div>
+      <div class="row"><div><b>Viva Voce Defense</b><span class="s">On-the-spot code modifications</span></div><span class="pill out">2.0 Marks</span></div>
+      <a class="btn dark" href="#part-c">Open live software emulator →</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kcard-top">
+      <span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2"/></svg></span>
+      <div class="t"><h3>Personal Parameter K Engine</h3><span class="pill">K.R. Mangalam University</span><p class="sub">Evaluates parameter K from the last two digits of the student university roll number.</p></div>
+      <div class="rollin"><input id="roll" value="2501730298" inputmode="numeric" maxlength="14" aria-label="University roll number"><button id="rollReset" title="Reset roll number" aria-label="Reset roll number"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+    </div>
+    <div class="kbox">
+      <div><div class="lab">Calculated parameter K</div><div class="big">K = <span class="kv">98</span><small>(derived from roll ending in <span class="kv">98</span>)</small></div></div>
+      <div class="mods"><div class="mod"><span>K MOD 3</span><b id="m3">2</b></div><div class="mod"><span>K MOD 4</span><b id="m4">1</b></div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Box start row</span><b id="sRow">Row 41</b></div>
+      <div class="stat"><span>Box dimensions</span><b id="sDim">32px × 20h</b></div>
+      <div class="stat"><span>Words / row</span><b id="sWords">2 words (32 bits)</b></div>
+      <div class="stat"><span>Screen addr map</span><b id="sAddr">17696..18305</b></div>
+    </div>
+    <div class="req"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex:none;margin-top:2px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <div><b id="reqT">Part B requirement (K mod 3 = 2):</b><p id="reqP"></p></div></div>
+  </div>
+</section>
+
+<section id="pillars" style="padding-top:8px">
+  <div class="sec-head"><span class="eyebrow">02 • Core assignment structure</span><h2>The Three Pillars of the Hack Machine</h2><p>Each part builds on the one before it. The HDL computer runs the machine code, the assembler produces that code, and the box program gives you something to see.</p></div>
+  <div class="three">
+    <div class="card pillar"><div class="top"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span><span class="pill">2.5 Marks</span></div><h3>Part A: Hack Computer HDL</h3><p>Complete CPU.hdl, Memory.hdl and Computer.hdl from your own chips, then pass the official CPU, Memory and Computer tests.</p><a href="#part-a">Inspect HDL sources →</a></div>
+    <div class="card pillar"><div class="top"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span><span class="pill">3.0 Marks</span></div><h3>Part B: Python Assembler</h3><p>A two-pass assembler: labels first, then binary and variables from RAM[16]. It needs one extra feature chosen by K mod 3.</p><a href="#part-b">Open assembler studio →</a></div>
+    <div class="card pillar"><div class="top"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><span class="pill">2.5 Marks</span></div><h3>Part C: Box Program</h3><p>Write Box.asm so a black box shows while any key is held and disappears on release. Run it on the emulator here.</p><a href="#part-c">Run software emulator →</a></div>
+  </div>
+</section>
+
+<section id="pipeline" style="padding-top:8px">
+  <div class="sec-head"><span class="eyebrow">End-to-end execution pipeline</span><h2>From Symbolic Assembly to Physical Pixels</h2></div>
+  <div class="pipe">
+    <div><code>Box.asm</code><b>Write</b><p>Symbolic instructions with labels and variables.</p></div>
+    <div><code>assembler.py</code><b>Pass 1: labels</b><p>Strip comments, record each (LABEL) with its ROM address.</p></div>
+    <div><code>Box.hack</code><b>Pass 2: binary</b><p>Encode 16-bit words. New variables start at RAM[16].</p></div>
+    <div><code>ROM32K</code><b>Fetch</b><p>The CPU reads one instruction per clock cycle.</p></div>
+    <div><code>SCREEN 16384</code><b>Display</b><p>Each memory word drives 16 pixels on the screen.</p></div>
+  </div>
+</section>
+
+<!-- PART A -->
+<section id="part-a">
+  <div class="sec-head"><span class="eyebrow">Part A • 2.5 marks</span><h2>Hack Computer HDL Architecture</h2><p>Reference implementations for the three chips you complete. Use them to check your wiring, then run the official tests in the Nand2Tetris Hardware Simulator.</p></div>
+  <div class="card">
+    <div class="cardtop">
+      <div class="tabs" id="hdlTabs" role="tablist"><button class="on" data-f="CPU.hdl">CPU.hdl</button><button data-f="Memory.hdl">Memory.hdl</button><button data-f="Computer.hdl">Computer.hdl</button></div>
+      <button class="btn sm" id="copyHdl">Copy HDL</button>
+    </div>
+    <div class="split">
+      <div>
+        <h3 id="hdlTitle" style="margin-bottom:6px">Hack Central Processing Unit (CPU.hdl)</h3>
+        <p class="sub" id="hdlDesc" style="margin-bottom:14px"></p>
+        <pre class="code" id="hdlCode" tabindex="0"></pre>
+      </div>
+      <div>
+        <h4 class="mini">Input pin interface</h4><div id="pinsIn"></div>
+        <h4 class="mini" style="margin-top:16px">Output pin interface</h4><div id="pinsOut"></div>
+        <div class="notice"><h4>Verification notice</h4><p>The official Hardware Simulator does not run in a browser page, so these files are not tested here. Load each chip in the simulator and run its official script. Note any built-in chip you substitute in your report.</p>
+          <div class="tests" id="tests"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PART B -->
+<section id="part-b">
+  <div class="sec-head"><span class="eyebrow">Part B • 3.0 marks</span><h2>Interactive Assembler Studio</h2><p>Edit assembly on the left. The same two-pass logic as <span class="mono">assembler.py</span> runs on every keystroke.</p></div>
+  <div class="card">
+    <div class="cardtop"><div class="presets" id="presets"></div><span class="status" id="status"><i></i><span>Ready</span></span></div>
+    <div class="editor-grid">
+      <div class="pane"><div class="ph"><b>Assembly source (.asm)</b><span id="lineCount">0 lines</span></div><textarea class="src" id="src" spellcheck="false" aria-label="Assembly source"></textarea>
+        <div class="foot"><span>Edit or paste assembly to recompile instantly</span><button class="btn sm tone" id="resetBox">Reset to Box.asm</button></div></div>
+      <div class="pane"><div class="ph"><div class="tabs" id="outTabs"><button class="on" data-t="hack">16-Bit Machine Code (.hack)</button><button data-t="sym">Symbol Table</button><button data-t="py">Python Script</button></div><button class="btn sm tone" id="copyOut">Copy</button></div>
+        <div class="out-body" id="outBody" tabindex="0"></div>
+        <div class="foot"><span>ROM Instructions: <b id="stI">0</b></span><span>Labels: <b id="stL">0</b></span><span>Variables: <b id="stV">0</b></span><span>Warnings: <b id="stW">0</b></span></div></div>
+    </div>
+    <div class="diag" id="diag"></div>
+  </div>
+</section>
+
+<!-- PART C -->
+<section id="part-c">
+  <div class="sec-head"><span class="eyebrow">Part C • 2.5 marks</span><h2>Box Program Software Emulator</h2><p>A Hack CPU running your assembled <span class="mono">Box.hack</span>. Hold any key on your keyboard, or hold the button below, and the program writes -1 into screen memory.</p></div>
+  <div class="card whatif" id="whatif">
+    <div class="cardtop">
+      <div><h3>What if K changes?</h3><p class="sub" id="kWhatNote"></p></div>
+      <div class="kstep">
+        <button type="button" id="kMinus" aria-label="Decrease K">&minus;</button>
+        <input id="kWhat" type="number" min="0" max="236" step="1" inputmode="numeric" aria-label="Try a different K">
+        <button type="button" id="kPlus" aria-label="Increase K">+</button>
+        <button type="button" class="btn sm tone" id="kWhatReset" hidden>Back to roll K</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Start row</span><b id="wRow">-</b></div>
+      <div class="stat"><span>Box size</span><b id="wDim">-</b></div>
+      <div class="stat"><span>Screen addresses</span><b id="wAddr">-</b></div>
+      <div class="stat"><span>Part B case (K mod 3)</span><b id="wCase">-</b></div>
+    </div>
+  </div>
+  <div class="cpu-grid">
+    <div class="card">
+      <div class="screenwrap">
+        <div class="ph"><span>HACK SCREEN MEMORY DISPLAY (512 × 256 PIXELS)</span><span id="addrRange">Address: SCREEN (16384) to 24575 (24575)</span></div>
+        <canvas id="scr" width="512" height="256" aria-label="Hack screen"></canvas>
+        <div class="pf"><span>Row 0 (Col 0..511)</span><span id="boxLoc">Box location</span><span>Row 255</span></div>
+      </div>
+      <div class="ctrls">
+        <button class="btn sm tone" id="pause">Pause CPU</button>
+        <button class="btn sm tone" id="step">Single Step</button>
+        <button class="btn sm tone" id="reset">Reset</button>
+        <button class="hold" id="hold">Hold key to draw box</button>
+        <label class="speed">Speed <input type="range" id="speed" min="200" max="20000" step="100" value="5000" aria-label="Cycles per frame"><span id="speedV">5000c</span></label>
+      </div>
+      <div class="howto"><b class="h">How the physical keyboard polling works</b>Press and hold <b>any key on your physical keyboard</b>. The browser sets the keyboard register at address 24576, and the running <code>Box.hack</code> loop writes -1 into screen rows <span class="kv2"></span>. Releasing the key writes 0 and erases the box.</div>
+    </div>
+    <div class="stack">
+      <div class="card"><h3 style="margin-bottom:14px">Live CPU registers</h3>
+        <div class="regs"><div class="reg"><span>PROGRAM COUNTER</span><b id="rPC">0</b></div><div class="reg"><span>CYCLE</span><b id="rCy">0</b></div><div class="reg"><span>A-REGISTER</span><b id="rA">0</b></div><div class="reg"><span>D-REGISTER</span><b id="rD">0</b></div><div class="reg"><span>RAM[A]</span><b id="rM">0</b></div><div class="reg"><span>KBD RAM[24576]</span><b id="rK">0</b></div><div class="reg wide"><span>ROM INSTRUCTION CODE</span><b id="rI">0000000000000000</b></div></div></div>
+      <div class="card"><h3 style="margin-bottom:6px">Screen memory address monitor</h3><p class="sub" style="margin-bottom:12px">Direct read from emulator memory words showing the boundary and box contents.</p><div id="mem"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SUBMISSION -->
+<section id="submission">
+  <div class="sec-head"><span class="eyebrow">Submission</span><h2>Deliverables &amp; Viva Preparation</h2><p>Copy each file into your GitHub <span class="mono">capstone</span> folder. The files below always match the K you entered.</p></div>
+  <div class="files" id="files"></div>
+  <div class="card" style="margin-top:20px">
+    <div class="cardtop" style="margin-bottom:6px"><h3>Final checklist</h3><span class="pill" id="chkCount">0 / 13</span></div>
+    <div class="bar"><i id="chkBar"></i></div>
+    <div class="check" id="check"></div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3>Be ready to explain in the viva</h3>
+    <ul class="viva"><li>CPU, Memory and Computer HDL wiring</li><li>How the two passes of your assembler work</li><li>Label processing and variables from RAM[16]</li><li id="vFeat">Your K-based assembler feature</li><li>How Hack screen memory maps to pixels</li><li>Live demo: box appears and disappears with a key</li><li>One small change, such as moving the box down</li><li>One programming mistake and how you fixed it</li></ul>
+  </div>
+</section>
+<footer>Hack Computer Lab • Nand to Tetris I (ETCNTC301) • School of Engineering &amp; Technology, K.R. Mangalam University</footer>
+</main>
+
+<script>
+const FILES = {"hdl": {"CPU.hdl": "// CPU.hdl - Hack Central Processing Unit\n// instruction: [15]=0 -> A-instruction, [15]=1 -> C-instruction 111a cccc ccdd djjj\nCHIP CPU {\n    IN  inM[16], instruction[16], reset;\n    OUT outM[16], writeM, addressM[15], pc[15];\n\n    PARTS:\n    // A register input: instruction (A-instr) or ALU output (C-instr)\n    Not(in=instruction[15], out=isA);\n    Mux16(a=aluOut, b=instruction, sel=isA, out=aIn);\n    Or(a=isA, b=instruction[5], out=loadA);           // d1\n    ARegister(in=aIn, load=loadA, out=aOut, out[0..14]=addressM);\n\n    // ALU second operand: A or M (a-bit = instruction[12])\n    And(a=instruction[15], b=instruction[12], out=useM);\n    Mux16(a=aOut, b=inM, sel=useM, out=aOrM);\n\n    // D register (d2)\n    And(a=instruction[15], b=instruction[4], out=loadD);\n    DRegister(in=aluOut, load=loadD, out=dOut);\n\n    ALU(x=dOut, y=aOrM,\n        zx=instruction[11], nx=instruction[10], zy=instruction[9],\n        ny=instruction[8],  f=instruction[7],   no=instruction[6],\n        out=aluOut, out=outM, zr=zr, ng=ng);\n\n    // writeM (d3)\n    And(a=instruction[15], b=instruction[3], out=writeM);\n\n    // Jump logic (j1 = <0, j2 = =0, j3 = >0)\n    Or(a=zr, b=ng, out=zrOrNg);\n    Not(in=zrOrNg, out=pos);\n    And(a=instruction[2], b=ng,  out=jlt);\n    And(a=instruction[1], b=zr,  out=jeq);\n    And(a=instruction[0], b=pos, out=jgt);\n    Or(a=jlt, b=jeq, out=jle);\n    Or(a=jle, b=jgt, out=jumpCond);\n    And(a=jumpCond, b=instruction[15], out=loadPC);\n\n    PC(in=aOut, load=loadPC, inc=true, reset=reset, out[0..14]=pc);\n}\n", "Memory.hdl": "// Memory.hdl - 0..16383 RAM16K, 16384..24575 Screen, 24576 Keyboard\nCHIP Memory {\n    IN  in[16], load, address[15];\n    OUT out[16];\n\n    PARTS:\n    DMux4Way(in=load, sel=address[13..14], a=loadRamA, b=loadRamB, c=loadScreen, d=loadKbd);\n    Or(a=loadRamA, b=loadRamB, out=loadRam);\n\n    RAM16K(in=in, load=loadRam,    address=address[0..13], out=ramOut);\n    Screen(in=in, load=loadScreen, address=address[0..12], out=screenOut);\n    Keyboard(out=kbdOut);\n\n    Mux4Way16(a=ramOut, b=ramOut, c=screenOut, d=kbdOut, sel=address[13..14], out=out);\n}\n", "Computer.hdl": "// Computer.hdl - ROM32K + CPU + Memory\nCHIP Computer {\n    IN reset;\n\n    PARTS:\n    ROM32K(address=pc, out=instruction);\n    CPU(inM=memOut, instruction=instruction, reset=reset,\n        outM=outM, writeM=writeM, addressM=addressM, pc=pc);\n    Memory(in=outM, load=writeM, address=addressM, out=memOut);\n}\n"}, "presets": {"Add.asm": "@2\nD=A\n@3\nD=D+A\n@0\nM=D\n", "Max.asm": "@R0\nD=M\n@R1\nD=D-M\n@OUTPUT_FIRST\nD;JGT\n@R1\nD=M\n@OUTPUT_D\n0;JMP\n(OUTPUT_FIRST)\n@R0\nD=M\n(OUTPUT_D)\n@R2\nM=D\n(INFINITE_LOOP)\n@INFINITE_LOOP\n0;JMP\n", "Rect.asm": "// Rect.asm - draws R0 rows of 16 black pixels at the top-left of the screen\n@0\nD=M\n@INFINITE_LOOP\nD;JLE\n@counter\nM=D\n@SCREEN\nD=A\n@address\nM=D\n(LOOP)\n@address\nA=M\nM=-1\n@address\nD=M\n@32\nD=D+A\n@address\nM=D\n@counter\nMD=M-1\n@LOOP\nD;JGT\n(INFINITE_LOOP)\n@INFINITE_LOOP\n0;JMP\n"}, "dup": "// Duplicate Label Test Program (K = __K__)\n// Line 11 below defines (LOOP) a second time.\n\n(START)\n    @10\n    D=A\n(LOOP)\n    @counter\n    M=D\n    D=D-1\n(LOOP)              // Intentional duplicate label\n    @LOOP\n    D;JGT\n(END)\n    @END\n    0;JMP\n", "py": "#!/usr/bin/env python3\n\"\"\"Hack assembler (Nand to Tetris). Roll 2501730351, K = 51 (K mod 3 = 0).\nExtra feature (K mod 3 = 0): save all labels and variables with their\naddresses in symbols.txt. The other two K mod 3 features are also kept,\nso the same file works for any K.\nUsage: python3 assembler.py Prog.asm   ->  Prog.hack (+ symbols.txt)\n\"\"\"\nimport sys, os\n\nK = 51   # last two digits of roll number 2501730351\n\nCOMP = {'0':'0101010','1':'0111111','-1':'0111010','D':'0001100','A':'0110000',\n '!D':'0001101','!A':'0110001','-D':'0001111','-A':'0110011','D+1':'0011111',\n 'A+1':'0110111','D-1':'0001110','A-1':'0110010','D+A':'0000010','D-A':'0010011',\n 'A-D':'0000111','D&A':'0000000','D|A':'0010101',\n 'M':'1110000','!M':'1110001','-M':'1110011','M+1':'1110111','M-1':'1110010',\n 'D+M':'1000010','D-M':'1010011','M-D':'1000111','D&M':'1000000','D|M':'1010101'}\nDEST = {'':'000','M':'001','D':'010','MD':'011','A':'100','AM':'101','AD':'110','AMD':'111'}\nJUMP = {'':'000','JGT':'001','JEQ':'010','JGE':'011','JLT':'100','JNE':'101','JLE':'110','JMP':'111'}\n\ndef predefined():\n    t = {'SP':0,'LCL':1,'ARG':2,'THIS':3,'THAT':4,'SCREEN':16384,'KBD':24576}\n    t.update({f'R{i}': i for i in range(16)})\n    return t\n\ndef clean(line):\n    return line.split('//')[0].replace(' ', '').replace('\\t', '').strip()\n\ndef first_pass(lines):\n    \"\"\"Strip comments/blanks, record labels -> ROM address, warn on duplicates.\"\"\"\n    symbols, code, pc = predefined(), [], 0\n    label_line = {}\n    for n, raw in enumerate(lines, 1):\n        s = clean(raw)\n        if not s:\n            continue\n        if s.startswith('('):\n            if not s.endswith(')'):\n                raise SyntaxError(f'Line {n}: malformed label')\n            name = s[1:-1]\n            if name in label_line:\n                if K % 3 == 2: print(f'Warning: Line {n}: label \"{name}\" already defined on line '\n                      f'{label_line[name]}; keeping the initial definition', file=sys.stderr)\n            else:\n                label_line[name] = n\n                symbols[name] = pc\n        else:\n            code.append((n, s)); pc += 1\n    return symbols, code, label_line\n\ndef encode_c(s, n):\n    dest, jump = '', ''\n    if '=' in s: dest, s = s.split('=', 1)\n    if ';' in s: s, jump = s.split(';', 1)\n    if s not in COMP or dest not in DEST or jump not in JUMP:\n        raise SyntaxError(f'Line {n}: invalid instruction')\n    return '111' + COMP[s] + DEST[dest] + JUMP[jump]\n\ndef second_pass(symbols, code):\n    out, nxt, variables = [], 16, {}\n    for n, s in code:\n        if s[0] == '@':\n            sym = s[1:]\n            if sym.isdigit(): v = int(sym)\n            else:\n                if sym not in symbols:\n                    symbols[sym] = nxt; variables[sym] = nxt; nxt += 1\n                v = symbols[sym]\n            out.append(format(v, '016b'))\n        else:\n            out.append(encode_c(s, n))\n    return out, variables\n\ndef main(path):\n    with open(path) as f: lines = f.read().splitlines()\n    symbols, code, label_line = first_pass(lines)\n    labels = {k: symbols[k] for k in label_line}\n    out, variables = second_pass(symbols, code)\n    dst = os.path.splitext(path)[0] + '.hack'\n    with open(dst, 'w') as f: f.write('\\n'.join(out) + '\\n')\n    print(f'{path} -> {dst} ({len(out)} instructions)')\n    if K % 3 == 0:   # K mod 3 = 0 feature: symbols.txt\n        sym_path = os.path.join(os.path.dirname(path) or '.', 'symbols.txt')\n        with open(sym_path, 'w') as f:\n            for name, addr in {**labels, **variables}.items():\n                f.write(f'{name}={addr}\\n')\n        print(f'saved {len(labels)} labels and {len(variables)} variables to {sym_path}')\n\nif __name__ == '__main__':\n    if len(sys.argv) != 2: sys.exit('usage: assembler.py file.asm')\n    try: main(sys.argv[1])\n    except SyntaxError as e: sys.exit(f'Error: {e}')\n"};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const state={roll:'2501730298',K:98,preset:'Box.asm',outTab:'hack',lastHack:'',lastSym:''};
+const DEFAULT_ROLL='2501730298';
+
+async function copyText(text,btn){
+  try{await navigator.clipboard.writeText(text)}catch(e){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}
+  if(btn){const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1200)}
+}
+
+/* ---------- K engine ---------- */
+const FEATURE={
+  0:['Case 0: Save all labels and variables with their addresses in symbols.txt.','Feature: symbols.txt output'],
+  1:['Case 1: For an incorrect instruction, print a clear error with the line number (for example Line 7: invalid instruction) instead of crashing.','Feature: line-numbered error messages'],
+  2:['Case 2: Print a warning if the same label is written twice (the initial definition is kept).','Feature: duplicate label warning']};
+const wordsOf=k=>(k%4)+1, startAddr=k=>16384+32*k, endAddr=k=>16384+32*(k+19)+wordsOf(k)-1;
+
+function boxSource(k){
+  const w=wordsOf(k), st=startAddr(k);
+  let rowBody='    @color\n    D=M\n    @addr\n    A=M\n    M=D             // word 0 (pixels 0-15)\n';
+  for(let i=1;i<w;i++) rowBody+=`    A=A+1\n    M=D             // word ${i} (pixels ${16*i}-${16*i+15})\n`;
+  return `// Box.asm  -  Roll ${state.roll}, K = ${k}
+// Start row = ${k} -> address SCREEN + 32*${k} = 16384 + ${32*k} = ${st}
+// Height = 20 rows; width = 16*((${k} mod 4)+1) = ${16*w} px = ${w} word${w>1?'s':''}/row; left edge.
+(LOOP)
+    @KBD
+    D=M
+    @PRESSED
+    D;JNE
+    @color          // no key: erase
+    M=0
+    @DRAW
+    0;JMP
+(PRESSED)
+    @color          // key down: black
+    M=-1
+(DRAW)
+    @${st}
+    D=A
+    @addr
+    M=D
+    @20
+    D=A
+    @rows
+    M=D
+(ROW)
+${rowBody}    @32
+    D=A
+    @addr
+    M=D+M           // next screen row
+    @rows
+    MD=M-1
+    @ROW
+    D;JGT
+    @LOOP
+    0;JMP
+`;
+}
+
+/* ---------- Assembler (mirrors assembler.py) ---------- */
+const COMP={'0':'0101010','1':'0111111','-1':'0111010','D':'0001100','A':'0110000','!D':'0001101','!A':'0110001','-D':'0001111','-A':'0110011','D+1':'0011111','A+1':'0110111','D-1':'0001110','A-1':'0110010','D+A':'0000010','D-A':'0010011','A-D':'0000111','D&A':'0000000','D|A':'0010101','M':'1110000','!M':'1110001','-M':'1110011','M+1':'1110111','M-1':'1110010','D+M':'1000010','D-M':'1010011','M-D':'1000111','D&M':'1000000','D|M':'1010101'};
+const DEST={'':'000','M':'001','D':'010','MD':'011','A':'100','AM':'101','AD':'110','AMD':'111'};
+const JUMP={'':'000','JGT':'001','JEQ':'010','JGE':'011','JLT':'100','JNE':'101','JLE':'110','JMP':'111'};
+function assemble(src,k){
+  const mode=k%3, r={code:[],labels:[],vars:[],warnings:[],errors:[]};
+  const sym={SP:0,LCL:1,ARG:2,THIS:3,THAT:4,SCREEN:16384,KBD:24576};
+  for(let i=0;i<16;i++)sym['R'+i]=i;
+  const labelLine={}, ins=[]; let pc=0;
+  src.split('\n').forEach((raw,i)=>{
+    const n=i+1, s=raw.split('//')[0].replace(/\s+/g,''); if(!s)return;
+    if(s[0]==='('){
+      if(s.slice(-1)!==')'||s.length<3){r.errors.push(`Line ${n}: malformed label`);return}
+      const name=s.slice(1,-1);
+      if(name in labelLine){ r.warnings.push(`Line ${n}: label "${name}" already defined on line ${labelLine[name]}; keeping the initial definition`); }
+      else{labelLine[name]=n;sym[name]=pc;r.labels.push({name,addr:pc})}
+    } else {ins.push({n,s,text:raw.trim()});pc++}
+  });
+  if(mode!==2) r.warnings=[];
+  let next=16;
+  ins.forEach(({n,s})=>{
+    if(s[0]==='@'){
+      const t=s.slice(1); let v;
+      if(/^\d+$/.test(t)){v=+t; if(v>32767){r.errors.push(`Line ${n}: address ${v} is out of range`);return}}
+      else if(/^[A-Za-z_.$:][\w.$:]*$/.test(t)){ if(!(t in sym)){sym[t]=next++;r.vars.push({name:t,addr:sym[t]})} v=sym[t]}
+      else {r.errors.push(`Line ${n}: invalid instruction`);return}
+      r.code.push({bin:v.toString(2).padStart(16,'0'),n,s});
+    } else {
+      let d='',c=s,j='';
+      if(c.includes('=')){[d,c]=[c.split('=')[0],c.slice(c.indexOf('=')+1)]}
+      if(c.includes(';')){[c,j]=[c.split(';')[0],c.slice(c.indexOf(';')+1)]}
+      if(!(c in COMP)||!(d in DEST)||!(j in JUMP)){r.errors.push(`Line ${n}: invalid instruction`);return}
+      r.code.push({bin:'111'+COMP[c]+DEST[d]+JUMP[j],n,s});
+    }
+  });
+  r.sym=sym; r.symbolsTxt=[...r.labels.map(x=>`${x.name}=${x.addr}`),...r.vars.map(x=>`${x.name}=${x.addr}`)].join('\n');
+  return r;
+}
+
+/* ---------- Hack CPU ---------- */
+class Hack{
+  constructor(){this.ram=new Int16Array(32768);this.rom=new Uint16Array(32768);this.reset();this.dirty=true}
+  load(words){this.rom.fill(0);words.forEach((w,i)=>this.rom[i]=w);this.reset()}
+  reset(){this.ram.fill(0);this.A=0;this.D=0;this.pc=0;this.cycles=0;this.kbd=0;this.dirty=true}
+  step(){
+    const i=this.rom[this.pc]; this.cycles++;
+    if(!(i&0x8000)){this.A=i;this.pc=(this.pc+1)&0x7fff;return}
+    const a=this.A&0x7fff; let x=this.D,y=(i&0x1000)?this.ram[a]:this.A;
+    if(i&0x800)x=0; if(i&0x400)x=~x; if(i&0x200)y=0; if(i&0x100)y=~y;
+    let o=(i&0x80)?x+y:x&y; if(i&0x40)o=~o; o=(o<<16)>>16;
+    if(i&8){ if(a<24576){this.ram[a]=o; if(a>=16384)this.dirty=true} }
+    if(i&0x10)this.D=o; if(i&0x20)this.A=o&0xffff;
+    const j=i&7, jmp=((j&4)&&o<0)||((j&2)&&o===0)||((j&1)&&o>0);
+    this.pc=jmp?a:(this.pc+1)&0x7fff;
+  }
+  setKey(v){this.ram[24576]=v}
+}
+const cpu=new Hack();
+
+/* ---------- UI: K ---------- */
+function deriveK(){
+  const d=state.roll.replace(/\D/g,'');
+  if(d.length<2) return null;
+  return +d.slice(-2);
+}
+function applyK(){
+  const k=state.K, w=wordsOf(k), m3=k%3;
+  $$('.kv').forEach(e=>e.textContent=k); $$('.roll').forEach(e=>e.textContent=state.roll);
+  $('#m3').textContent=m3; $('#m4').textContent=k%4;
+  $('#sRow').textContent=`Row ${k}`; $('#sDim').textContent=`${16*w}px × 20h`; $('#sWords').textContent=`${w} word${w>1?'s':''} (${16*w} bits)`; $('#sAddr').textContent=`${startAddr(k)}..${endAddr(k)}`;
+  $('#reqT').textContent=`Part B requirement (K mod 3 = ${m3}):`; $('#reqP').textContent=FEATURE[m3][0];
+  $('#vFeat').textContent=`Your K-based assembler feature (${FEATURE[m3][1].replace('Feature: ','')})`;
+  $('.kv2').textContent=`${k} to ${k+19}`;
+  $('#boxLoc').textContent=`Box Location: Row ${k} to ${k+19} • Cols 0 to ${16*w-1}`;
+  const wi=$('#kWhat'); if(wi && document.activeElement!==wi) wi.value=k;
+  const base=deriveK(), alt=(base!==null && k!==base);
+  $('#kWhatNote').textContent=alt?`What-if mode: K = ${k}. Your roll number gives K = ${base}.`:`Using K = ${k} from your roll number. Change it to see the box move.`;
+  $('#kWhatReset').hidden=!alt;
+  $('#wRow').textContent=`${k} to ${k+19}`; $('#wDim').textContent=`${16*w}px wide, 20 rows`; $('#wAddr').textContent=`${startAddr(k)}..${endAddr(k)}`; $('#wCase').textContent=`${m3}: ${FEATURE[m3][1].replace('Feature: ','')}`;
+  loadBox(); buildPresets(); loadPreset(state.preset,true); buildMem(); buildFiles();
+}
+$('#roll').addEventListener('input',e=>{
+  const v=e.target.value.replace(/\D/g,''); e.target.value=v; const k=(v.length>=2)?+v.slice(-2):null;
+  if(k===null){e.target.style.borderColor='#a63d2f';return}
+  e.target.style.borderColor=''; state.roll=v; state.K=k; applyK();
+});
+$('#rollReset').onclick=()=>{$('#roll').value=DEFAULT_ROLL;$('#roll').dispatchEvent(new Event('input'))};
+
+/* ---------- What-if K (Part C) ---------- */
+function setWhatIfK(v){ v=Math.floor(+v); if(!isFinite(v)) return; state.K=Math.max(0,Math.min(236,v)); applyK(); }
+$('#kWhat').addEventListener('input',e=>{ if(e.target.value==='') return; setWhatIfK(e.target.value); });
+$('#kWhat').addEventListener('blur',e=>{ e.target.value=state.K; });
+$('#kMinus').onclick=()=>setWhatIfK(state.K-1);
+$('#kPlus').onclick=()=>setWhatIfK(state.K+1);
+$('#kWhatReset').onclick=()=>{ const b=deriveK(); if(b!==null){ state.K=b; applyK(); } };
+
+/* ---------- Part A ---------- */
+const HDL={
+ 'CPU.hdl':{title:'Hack Central Processing Unit (CPU.hdl)',desc:'Decodes A and C instructions, drives the ALU and the A and D registers, and decides when the program counter jumps.',
+   i:[['inM[16]','Value of RAM[addressM], read from memory'],['instruction[16]','Instruction fetched from ROM'],['reset','Restart the program when 1']],
+   o:[['outM[16]','ALU output to write to memory'],['writeM','Memory write enable'],['addressM[15]','Address in data memory'],['pc[15]','Address of the next instruction']],
+   tests:['CPU.tst','CPU.cmp']},
+ 'Memory.hdl':{title:'Hack Memory Subsystem (Memory.hdl)',desc:'Maps one 15-bit address space onto RAM16K (0 to 16383), the Screen (16384 to 24575) and the Keyboard (24576).',
+   i:[['in[16]','Value to store'],['load','Write enable'],['address[15]','Memory address']],o:[['out[16]','Value at the given address']],tests:['Memory.tst','Memory.cmp']},
+ 'Computer.hdl':{title:'Top-Level Hack Computer (Computer.hdl)',desc:'Connects ROM32K, the CPU and Memory. The CPU fetches from ROM and reads or writes through Memory.',
+   i:[['reset','Press to restart the loaded program']],o:[['(none)','Observe the screen and memory in the simulator']],tests:['Computer.tst','Computer.cmp']}};
+let hdlCur='CPU.hdl';
+function showHdl(f){
+  hdlCur=f; const h=HDL[f];
+  $$('#hdlTabs button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  $('#hdlTitle').textContent=h.title; $('#hdlDesc').textContent=h.desc;
+  $('#hdlCode').innerHTML=esc(FILES.hdl[f]).replace(/(\/\/.*)$/gm,'<span class="c">$1</span>');
+  const pin=a=>a.map(p=>`<div class="pin"><b>${esc(p[0])}</b><span>${esc(p[1])}</span></div>`).join('');
+  $('#pinsIn').innerHTML=pin(h.i); $('#pinsOut').innerHTML=pin(h.o);
+  $('#tests').innerHTML=h.tests.map(t=>`<span class="pill out">${t}</span>`).join('');
+}
+$('#hdlTabs').onclick=e=>{const b=e.target.closest('button');if(b)showHdl(b.dataset.f)};
+$('#copyHdl').onclick=e=>copyText(FILES.hdl[hdlCur],e.currentTarget);
+
+/* ---------- Part B ---------- */
+const PRESETS=['Box.asm','Add.asm','Max.asm','Rect.asm','Duplicate Label Test'];
+function presetSource(name){
+  if(name==='Box.asm')return boxSource(state.K);
+  if(name==='Duplicate Label Test')return FILES.dup.replace('__K__',state.K);
+  return FILES.presets[name];
+}
+function buildPresets(){
+  $('#presets').innerHTML=PRESETS.map(p=>`<button data-p="${p}" class="${p===state.preset?'on':''}">${p}</button>`).join('');
+}
+$('#presets').onclick=e=>{const b=e.target.closest('button');if(b){state.preset=b.dataset.p;buildPresets();loadPreset(b.dataset.p,true)}};
+function loadPreset(name,force){ if(force)$('#src').value=presetSource(name); compile(); }
+$('#resetBox').onclick=()=>{state.preset='Box.asm';buildPresets();loadPreset('Box.asm',true)};
+$('#src').addEventListener('input',compile);
+function compile(){
+  const src=$('#src').value, r=assemble(src,state.K); state.res=r;
+  $('#lineCount').textContent=`${src.split('\n').length} lines`;
+  state.lastHack=r.errors.length?'':r.code.map(c=>c.bin).join('\n')+'\n';
+  state.lastSym=r.symbolsTxt;
+  $('#stI').textContent=r.code.length; $('#stL').textContent=r.labels.length; $('#stV').textContent=r.vars.length; $('#stW').textContent=r.warnings.length;
+  const st=$('#status'); st.className='status'+(r.errors.length?' bad':r.warnings.length?' warn':'');
+  st.lastElementChild.textContent=r.errors.length?`${r.errors.length} error${r.errors.length>1?'s':''}`:r.warnings.length?`Assembled with ${r.warnings.length} warning${r.warnings.length>1?'s':''}`:'100% assembled cleanly';
+  $('#diag').innerHTML=r.errors.map(m=>`<div class="e">Error: ${esc(m)}</div>`).join('')+r.warnings.map(m=>`<div class="w">Warning: ${esc(m)}</div>`).join('');
+  renderOut();
+}
+function renderOut(){
+  const r=state.res, t=state.outTab, o=$('#outBody');
+  $$('#outTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='hack'){
+    o.innerHTML=r.code.length?r.code.map((c,i)=>`<div class="ln"><span>${c.bin}</span><span>${String(i).padStart(4,'0')}</span></div>`).join(''):'<span style="color:#8b9a72">No instructions yet.</span>';
+  } else if(t==='sym'){
+    const all=[...Object.entries({SP:0,LCL:1,ARG:2,THIS:3,THAT:4,SCREEN:16384,KBD:24576}).map(([n,a])=>({name:n,addr:a,kind:'predefined'})),...r.labels.map(x=>({...x,kind:'label (ROM)'})),...r.vars.map(x=>({...x,kind:'variable (RAM)'}))];
+    const note=state.K%3===0?'<div style="color:#c9a45c;margin-bottom:8px">K mod 3 = 0: labels and variables below are what assembler.py saves to symbols.txt</div>':'';
+    o.innerHTML=note+'<table><tr><th>Symbol</th><th>Address</th><th>Kind</th></tr>'+all.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.addr}</td><td>${x.kind}</td></tr>`).join('')+'</table>';
+  } else o.innerHTML='<pre style="margin:0;white-space:pre">'+esc(FILES.py)+'</pre>';
+}
+$('#outTabs').onclick=e=>{const b=e.target.closest('button');if(b){state.outTab=b.dataset.t;renderOut()}};
+$('#copyOut').onclick=e=>copyText(state.outTab==='py'?FILES.py:state.outTab==='sym'?(state.lastSym||''):state.lastHack,e.currentTarget);
+
+/* ---------- Part C ---------- */
+const canvas=$('#scr'), ctx=canvas.getContext('2d'), img=ctx.createImageData(512,256);
+const ON=[13,23,54], OFF=[244,247,251];
+function paint(){
+  const d=img.data;
+  for(let w=0;w<8192;w++){
+    const v=cpu.ram[16384+w]&0xffff, row=(w/32)|0, c0=(w%32)*16, base=(row*512+c0)*4;
+    for(let b=0;b<16;b++){const on=(v>>b)&1,p=base+b*4,c=on?ON:OFF;d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=255}
+  }
+  ctx.putImageData(img,0,0);
+}
+function loadBox(){
+  const r=assemble(boxSource(state.K),state.K);
+  cpu.load(r.code.map(c=>parseInt(c.bin,2))); held.clear(); updateKey(); $('#hold').classList.remove('down');
+}
+const held=new Set();
+function updateKey(){cpu.setKey(held.size?75:0)}
+let running=true;
+function buildMem(){
+  const k=state.K,w=wordsOf(k),st=startAddr(k),en=endAddr(k);
+  state.memRows=[[st-1,`Row ${k-1} End`,false],[st,`Row ${k}, Word 0 • Box Start`,true],[st+w-1,`Row ${k}, Word ${w-1} • ${16*w}px`,true],[st+w,`Row ${k}, Word ${w}`,false],[en,`Row ${k+19}, Word ${w-1} • Box End`,true],[en+1,`Row ${k+19}, Word ${w}`,false]];
+  $('#mem').innerHTML=state.memRows.map((m,i)=>`<div class="mem ${m[2]?'edge':''}"><span>RAM[${m[0]}] (${m[1]}):</span><b id="mv${i}">0</b></div>`).join('');
+}
+function updateRegs(){
+  $('#rPC').textContent=cpu.pc; $('#rCy').textContent=cpu.cycles.toLocaleString(); $('#rA').textContent=cpu.A; $('#rD').textContent=cpu.D;
+  $('#rM').textContent=cpu.ram[cpu.A&0x7fff]; $('#rK').textContent=cpu.ram[24576];
+  $('#rI').textContent=cpu.rom[cpu.pc].toString(2).padStart(16,'0');
+  (state.memRows||[]).forEach((m,i)=>{const v=cpu.ram[m[0]],e=$('#mv'+i);if(!e)return;
+    e.innerHTML=v+(m[2]||v?`<small class="${v===-1?'blk':'wht'}">(${v===-1?'Black':v===0?'White':'Mixed'})</small>`:'')});
+}
+let last=0;
+function frame(){
+  if(running){const n=+$('#speed').value;for(let i=0;i<n;i++)cpu.step()}
+  if(cpu.dirty){paint();cpu.dirty=false}
+  updateRegs(); requestAnimationFrame(frame);
+}
+$('#speed').oninput=e=>$('#speedV').textContent=e.target.value+'c';
+$('#pause').onclick=e=>{running=!running;e.currentTarget.textContent=running?'Pause CPU':'Resume CPU';$('#step').disabled=running};
+$('#step').disabled=true;
+$('#step').onclick=()=>{cpu.step()};
+$('#reset').onclick=()=>{cpu.reset();held.clear();updateKey();$('#hold').classList.remove('down')};
+const hold=$('#hold');
+const down=()=>{held.add('btn');updateKey();hold.classList.add('down')}, up=()=>{held.delete('btn');updateKey();hold.classList.remove('down')};
+hold.addEventListener('pointerdown',e=>{e.preventDefault();hold.setPointerCapture&&hold.setPointerCapture(e.pointerId);down()});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>hold.addEventListener(t,up));
+hold.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();down()}});
+hold.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){up()}});
+const editing=t=>t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'||t.tagName==='SELECT');
+window.addEventListener('keydown',e=>{if(editing(e.target)||e.metaKey||e.ctrlKey||e.altKey||e.target===hold)return;held.add(e.code);updateKey();hold.classList.add('down')});
+window.addEventListener('keyup',e=>{held.delete(e.code);updateKey();if(!held.size)hold.classList.remove('down')});
+window.addEventListener('blur',()=>{held.clear();updateKey();hold.classList.remove('down')});
+
+/* ---------- Submission ---------- */
+function buildFiles(){
+  const items=[
+   ['Part C','Box.asm','Hand-written box program for your K.',()=>boxSource(state.K)],
+   ['Part C','Box.hack','Machine code from the assembler for Box.asm.',()=>assemble(boxSource(state.K),state.K).code.map(c=>c.bin).join('\n')+'\n'],
+   ['Part B','assembler.py','Two-pass Python assembler with the K mod 3 feature.',()=>FILES.py],
+   ['Part A','CPU.hdl','Central processing unit.',()=>FILES.hdl['CPU.hdl']],
+   ['Part A','Memory.hdl','RAM, screen and keyboard map.',()=>FILES.hdl['Memory.hdl']],
+   ['Part A','Computer.hdl','ROM, CPU and memory together.',()=>FILES.hdl['Computer.hdl']]];
+  $('#files').innerHTML=items.map((f,i)=>`<div class="card file"><div class="tag"><span>${f[0]}</span><span>${f[3]().split('\n').length-1} lines</span></div><b>${f[1]}</b><p>${f[2]}</p><button class="btn sm tone" data-i="${i}">Copy file</button></div>`).join('');
+  state.fileItems=items;
+}
+$('#files').onclick=e=>{const b=e.target.closest('button');if(b)copyText(state.fileItems[+b.dataset.i][3](),b)};
+const CHECKS=['Calculated and documented my K','Completed CPU.hdl, Memory.hdl and Computer.hdl','Passed the official HDL tests','Developed my own Python assembler','Tested Add.asm, Max.asm, Rect.asm and Pong.asm','Implemented the additional feature based on K','Developed Box.asm using my own assembler','Verified the correct box dimensions and position','Verified keyboard press and release behaviour','Generated Box.hack','Uploaded all files to GitHub','Prepared the 3 to 4 page report with screenshots','Prepared for the individual viva'];
+let checked=[]; try{checked=JSON.parse(localStorage.getItem('hcl-checks')||'[]')}catch(e){}
+$('#check').innerHTML=CHECKS.map((c,i)=>`<label><input type="checkbox" data-i="${i}" id="ck${i}"${checked.includes(i)?' checked':''}><span>${c}</span></label>`).join('');
+function chkUpdate(){const n=$$('#check input:checked').length;$('#chkCount').textContent=`${n} / ${CHECKS.length}`;$('#chkBar').style.width=(100*n/CHECKS.length)+'%'}
+$('#check').onchange=()=>{chkUpdate();try{localStorage.setItem('hcl-checks',JSON.stringify($$('#check input').map((x,i)=>x.checked?i:-1).filter(i=>i>=0)))}catch(e){}};
+
+/* ---------- nav highlight ---------- */
+const secs=['home','part-a','part-b','part-c','submission'];
+function navSync(){
+  let cur='home'; const y=window.scrollY+140;
+  secs.forEach(s=>{const el=document.getElementById(s);if(el&&el.offsetTop<=y)cur=s});
+  $$('nav.pills a').forEach(a=>a.classList.toggle('on',a.dataset.s===cur));
+}
+window.addEventListener('scroll',navSync,{passive:true});
+
+/* ---------- boot ---------- */
+showHdl('CPU.hdl'); chkUpdate(); applyK(); navSync(); requestAnimationFrame(frame);
+</script>
+
+</body></html>
